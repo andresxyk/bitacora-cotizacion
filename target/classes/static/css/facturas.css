@@ -1,0 +1,19 @@
+.select2-custom-size span.select2-container {
+  	width: 110px !important;
+}
+
+.dataTables_wrapper {
+	width: 100% !important;
+}
+
+
+.custom-control-label::before, 
+.custom-control-label::after {
+top: .8rem;
+width: 1.25rem;
+height: 1.25rem;
+}
+
+input[type=radio]{
+  transform:scale(1.5);
+}

@@ -1,0 +1,31 @@
+.select2-custom-size span.select2-container {
+  	width: 110px !important;
+}
+
+.dataTables_wrapper {
+	width: 100% !important;
+}
+
+thead, th {
+	background-color: #428bca;
+	color: white;
+}
+
+tr{
+	background-color: white;
+	color: black;
+}
+
+.table-wrapper-scroll-y {
+  display: block;
+  max-height: 180px;
+  overflow-y: auto;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
+}
+
+.custom-control-label::before, 
+.custom-control-label::after {
+top: .8rem;
+width: 1.25rem;
+height: 1.25rem;
+}

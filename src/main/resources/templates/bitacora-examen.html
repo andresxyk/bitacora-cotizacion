@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Bitácora de Cambios por Examen</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<style>
+.btn-aries {
+	background-color: #009bbf;
+	color: white;
+}
+
+.btn-aries:hover {
+	background-color: #007a99;
+}
+
+.card-header-custom {
+	background-color: #f8f9fa;
+	font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+	<div class="container mt-4">
+		<div class="card shadow-sm">
+			<div class="card-header card-header-custom">Bitácora de Cambios
+				por Examen</div>
+			<div class="card-body">
+
+				<form class="row g-3 mb-4" method="get" id="frmBit"
+					action="/bitacoracotizacion/bitacora-examen">
+					<div class="col-md-3">
+						<label for="fecha" class="form-label">Fecha:</label> <input
+							type="date" id="fecha" name="fecha" class="form-control" required
+							th:value="${fecha}">
+					</div>
+					<div class="col-md-4">
+						<label for="cmarca" class="form-label">Marca:</label> <select
+							required="required" class="form-select" id="cmarca" name="cmarca">
+							<option value="">Seleccione</option>
+							<option value="1" th:selected="${cmarca == 1}">Olab</option>
+							<option value="4" th:selected="${cmarca == 4}">Azteca</option>
+							<option value="5" th:selected="${cmarca == 5}">SwissLab</option>
+							<option value="7" th:selected="${cmarca == 7}">Jenner
+								Prado</option>
+							<option value="8" th:selected="${cmarca == 8}">Jenner
+								Lean</option>
+							<option value="9" th:selected="${cmarca == 9}">Jenner
+								Azteca</option>
+							<option value="15" th:selected="${cmarca == 15}">Liacsa</option>
+							<option value="17" th:selected="${cmarca == 17}">Diagnostix</option>
+							<option value="19" th:selected="${cmarca == 19}">FamilyLabs
+								Norte</option>
+							<option value="21" th:selected="${cmarca == 21}">Asesores
+								del Sur</option>
+							<option value="20" th:selected="${cmarca == 20}">Exakta</option>
+							<option value="16" th:selected="${cmarca == 16}">Moreira</option>
+							<option value="22" th:selected="${cmarca == 22}">Polab</option>
+							<option value="25" th:selected="${cmarca == 25}">Biomedica
+								de Referencia</option>
+							<option value="26" th:selected="${cmarca == 26}">Promedic</option>
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label for="nombre" class="form-label">Nombre Paciente:</label> <input
+							type="text" id="nombre" name="nombre" class="form-control"
+							th:value="${nombre}" onfocus="quitarRequerido('fecha')"
+							onblur="agregarRequerido('fecha','nombre')">
+					</div>
+					<div class="col-md-4">
+						<label for="cotizacion" class="form-label">Cotización:</label> <input
+							type="number" class="form-control" id="cotizacion"
+							name="cotizacion" th:value="${cotizacion}"
+							onfocus="quitarRequerido('fecha')"
+							onblur="agregarRequerido('fecha','cotizacion')"> <input
+							type="hidden" class="form-control" id="userid" name="userid"
+							th:value="${userid}"> <input type="hidden"
+							class="form-control" id="tipo" name="tipo" th:value="${tipo}">
+					</div>
+
+					<div class="col-md-4 align-self-end">
+						<button type="submit" class="btn btn-aries">🔍 Buscar</button>
+						<a th:href="@{/bitacora-examen(userid=${userid}, tipo=${tipo})}"
+							data-spinner="true" class="btn btn-secondary ms-2">Limpiar</a> <a
+							data-spinner="true"
+							onclick="exportar('/bitacoracotizacion/bitacora/exportbit-ex?' + new URLSearchParams(window.location.search))"
+							class="btn btn-outline-primary" th:if="${cmarca != null}">Exportar
+							Excel</a>
+					</div>
+
+
+					<div th:if="${rows != null and #lists.size(rows) > 0}">
+						<div class="table-responsive">
+							<table
+								class="table table-bordered table-sm align-middle text-center">
+								<thead class="table-light">
+									<tr>
+										<th># COTIZACIÓN</th>
+										<th>MARCA</th>
+										<th>EXAMEN</th>
+										<th>FECHA MODIFICACIÓN</th>
+										<th>HORA MODIFICACIÓN</th>
+										<th>MODIFICADO POR</th>
+										<th>NOMBRE MODIFICADO POR</th>
+										<th>NOMBRE DEL CAMPO</th>
+										<th>VALOR NUEVO</th>
+										<th>VALOR ANTERIOR</th>
+										<th>PACIENTE</th>
+										<th>ESTATUS</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="fila, stat : ${rows}" th:if="${stat.index} < 100">
+										<td th:text="${fila[0]}"></td>
+										<td th:text="${fila[1]}"></td>
+										<td th:text="${fila[2]}"></td>
+										<td th:text="${fila[3]}"></td>
+										<td th:text="${fila[4]}"></td>
+										<td th:text="${fila[5]}"></td>
+										<td th:text="${fila[6]}"></td>
+										<td th:text="${fila[7]}"></td>
+										<td th:text="${fila[8]}"></td>
+										<td th:text="${fila[9]}"></td>
+										<td th:text="${fila[10]}"></td>
+										<td th:text="${fila[11]}"></td>
+									</tr>
+								</tbody>
+							</table>
+							<nav th:if="${totalPages > 1}">
+								<ul class="pagination justify-content-center">
+
+									<!-- Página anterior -->
+									<li class="page-item"
+										th:classappend="${currentPage == 0} ? 'disabled'"><a
+										class="page-link"
+										th:href="@{/bitacora-examen(page=${currentPage > 0 ? currentPage - 1 : 0},
+                                    size=${size},
+                                    userid=${userid},
+                                    tipo=${tipo},
+                                    cmarca=${cmarca},
+                                    cotizacion=${cotizacion},
+                                    fecha=${fecha},
+                                    nombre=${nombre})}">
+											Anterior </a></li>
+
+									<!-- Paginador -->
+									<li class="page-item"
+										th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+										th:classappend="${i == currentPage} ? 'active'"><a
+										class="page-link"
+										th:href="@{/bitacora-examen(page=${i},
+                                    size=${size},
+                                    userid=${userid},
+                                    tipo=${tipo},
+                                    cmarca=${cmarca},
+                                    cotizacion=${cotizacion},
+                                    fecha=${fecha},
+                                    nombre=${nombre})}"
+										th:text="${i + 1}">1</a></li>
+
+									<!-- Página siguiente -->
+									<li class="page-item"
+										th:classappend="${currentPage >= totalPages - 1} ? 'disabled'">
+										<a class="page-link"
+										th:href="@{/bitacora-examen(page=${currentPage + 1},
+                                    size=${size},
+                                    userid=${userid},
+                                    tipo=${tipo},
+                                    cmarca=${cmarca},
+                                    cotizacion=${cotizacion},
+                                    fecha=${fecha},
+                                    nombre=${nombre})}">
+											Siguiente </a>
+									</li>
+
+								</ul>
+							</nav>
+
+
+						</div>
+					</div>
+				</form>
+
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

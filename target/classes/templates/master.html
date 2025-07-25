@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Bitácoras</title>
+<meta charset="UTF-8">
+<!-- Bootstrap CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+
+<!-- Bootstrap JS Bundle (con Popper) -->
+<script
+	src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+.btn-aries {
+	background-color: #009bbf;
+	color: white;
+}
+
+.btn-aries:hover {
+	background-color: #007a99;
+}
+
+.card-header-custom {
+	background-color: #f8f9fa;
+	font-weight: bold;
+}
+</style>
+<script>
+        function showSpinner() {
+            document.getElementById("spinner-overlay").style.display = "block";
+        }
+        function changeView(view) {
+            showSpinner();
+            window.location.href = '/bitacoracotizacion/bitacora/' + view + "?userid=[[${userid}]]";
+        }
+        
+        function hideSpinner() {
+        	  document.getElementById("spinner-overlay2").style.display = "none";
+        	}
+        
+        function exportar(url){
+        	fetch(url)
+        	  .then(response => response.text()) // o response.json() si viene como JSON
+        	  .then(base64String => {
+        	    // Decodificar Base64 a bytes
+        	    const binaryString = atob(base64String);
+        	    const len = binaryString.length;
+        	    const bytes = new Uint8Array(len);
+        	    for (let i = 0; i < len; i++) {
+        	      bytes[i] = binaryString.charCodeAt(i);
+        	    }
+
+        	    // Crear blob y disparar descarga
+        	    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        	    const url = URL.createObjectURL(blob);
+        	    const a = document.createElement('a');
+        	    a.href = url;
+        	    a.download = 'bitacora.xlsx';
+        	    document.body.appendChild(a);
+        	    a.click();
+        	    document.body.removeChild(a);
+        	    URL.revokeObjectURL(url);
+        	    hideSpinner();
+        	  });
+
+		}
+        function quitarRequerido(campoId) {
+            document.getElementById(campoId).removeAttribute("required");
+        }
+        
+        function agregarRequerido(campoId, campoBase) {
+        	if(document.getElementById(campoBase).value === "")
+            	document.getElementById(campoId).setAttribute("required", "");
+        }
+    </script>
+<style>
+#spinner {
+	display: none;
+	position: fixed;
+	z-index: 9999;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: rgba(0, 0, 0, 0.5);
+}
+
+#spinner .loader {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	color: white;
+	font-size: 2rem;
+}
+</style>
+</head>
+<body>
+	<div class="container mt-3">
+
+		<div>
+			<!-- Navbar -->
+			<title>Bitacora</title>
+
+			<nav class="navbar navbar-expand-lg navbar-light"
+				style="background-color: #119EBB">
+				<div class="col-md-4 d-flex justify-content-start">
+					<img src="/bitacoracotizacion/img/gda-home.png">
+				</div>
+				<div class="col-md-8 d-flex justify-content-end">
+					<h5>
+						<span class="text-white" style="font-weight: bold">Bitacora</span>
+					</h5>
+				</div>
+			</nav>
+		</div>
+
+		<div class="d-flex justify-content-center mb-3">
+			<button class="btn btn-light border me-2"
+				onclick="changeView('cotizacion')">Bitácora de Cambios por
+				Orden</button>
+			<button class="btn btn-light border" onclick="changeView('cambios')">Bitácora
+				de Cambios por Examen</button>
+		</div>
+
+		<!-- Aquí se reemplaza el contenido según la vista seleccionada -->
+		<div th:replace="~{${vistaFragment}}"></div>
+		<!-- ✅ Correcta -->
+
+
+	</div>
+
+	<!-- Spinner -->
+	<div id="spinner">
+		<div class="loader">Cargando...</div>
+	</div>
+
+	<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        // Muestra el spinner al enviar formularios
+        document.querySelectorAll("form").forEach(form => {
+            form.addEventListener("submit", () => {
+                document.getElementById("spinner-overlay").style.display = "block";
+            });
+        });
+
+        // Muestra el spinner al dar clic en enlaces con th:href
+        document.querySelectorAll("a[data-spinner='true']").forEach(link => {
+            link.addEventListener("click", () => {
+                document.getElementById("spinner-overlay2").style.display = "block";
+            });
+        });
+        
+        const cotizacionInput = document.getElementById("cotizacion");
+        const nombreInput = document.getElementById("nombre");
+        const fechaInput = document.getElementById("fecha");
+
+        if (cotizacionInput && fechaInput && nombreInput) {
+            if (cotizacionInput.value.trim() === "" && nombreInput.value.trim() === "") {
+                fechaInput.setAttribute("required", "required");
+            } else {
+                fechaInput.removeAttribute("required");
+            }
+        }
+    });
+    
+    
+</script>
+
+	<div th:if="${msj}"
+		class="alert alert-info alert-dismissible fade show" role="alert"
+		id="mensajeAlerta">
+		<span th:text="${msj}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert"
+			aria-label="Cerrar"></button>
+	</div>
+
+	<!-- Spinner Overlay Global -->
+	<div id="spinner-overlay"
+		style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255, 255, 255, 0.7); z-index: 9999; text-align: center;">
+		<div class="spinner-border text-primary"
+			style="position: relative; top: 45%;" role="status">
+			<span class="visually-hidden">Cargando...</span>
+		</div>
+	</div>
+
+	<div id="spinner-overlay2"
+		style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.8); z-index: 9999;">
+		<div style="position: absolute; top: 10px; right: 20px;">
+			<button type="button" onclick="hideSpinner()"
+				style="background: none; border: none; font-size: 24px;">&times;</button>
+		</div>
+		<div
+			style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+			<div class="spinner-border text-primary" role="status">
+				<span class="visually-hidden">Cargando...</span>
+			</div>
+		</div>
+	</div>
+</body>
+</html>
