@@ -121,60 +121,69 @@ public class BitacoraCotizacionServiceImpl implements BitacoraCotizacionService 
 			    "userIdChange"
 			);
 
-		for (BitacoraCotizacionDTO antiguo : pagina) {
-			
+		for (int i = 0; i < pagina.size() - 1; i++) {
+		    BitacoraCotizacionDTO actual = pagina.get(i);
+		    BitacoraCotizacionDTO siguiente = pagina.get(i + 1);
 
-				for (Field field : BitacoraCotizacionDTO.class.getDeclaredFields()) {
-					try {
-						field.setAccessible(true);
-						if (!camposExcluidos.contains(field.getName()) && !field.getName().contains("Hist")) {
-							Object valActual = field.get(antiguo);
-	
-							Field fieldHist = BitacoraCotizacionDTO.class.getDeclaredField(field.getName() + "Hist");
-		                    fieldHist.setAccessible(true);
-		                    Object valAntiguo = fieldHist.get(antiguo);
+		    for (Field field : BitacoraCotizacionDTO.class.getDeclaredFields()) {
+		        try {
+		            field.setAccessible(true);
 
-							
-							String fechaCap = antiguo.getDregistro() != null ? dfFecha.format(antiguo.getDregistro()) : "";
-							String horaCap = antiguo.getDregistro() != null ? dfHora.format(antiguo.getDregistro()) : "";
-							String fechaMod = antiguo.getDregistrobitacoraHist() != null ? dfFecha.format(antiguo.getDregistrobitacoraHist()) : "";
-							String horaMod = antiguo.getDregistrobitacoraHist() != null ? dfHora.format(antiguo.getDregistrobitacoraHist()) : "";
+		            if (!camposExcluidos.contains(field.getName()) && !field.getName().contains("Hist")) {
+		                Object valActual = field.get(actual);
+		                Object valSiguiente = field.get(siguiente);
 
-							if(field.getName().contains("dregistro") && (valAntiguo instanceof Date || valActual instanceof Date)) {
-								if(valAntiguo != null)
-									valAntiguo = formato.format((Date)valAntiguo);
-								if(valActual != null)
-									valActual = formato.format((Date)valActual);
-							}
-							if(!valActual.equals(valAntiguo)) {
-								String campoLegible = CAMPO_NOMBRE_MAP.getOrDefault(field.getName(), field.getName());
-								rows.add(new String[] { 
-										String.valueOf(antiguo.getKordensucursalcotizacion()),
-										obtenerNombreMarca(cmarca), 
-										fechaCap, 
-										horaCap,
-										String.valueOf(antiguo.getUserIdChange() != null ? antiguo.getUserIdChange() : ""), 
-										String.valueOf(antiguo.getSname()),
-										fechaMod, 
-										horaMod,
-										String.valueOf(antiguo.getUserIdChangeHist()),
-										String.valueOf(antiguo.getSnameHist()),
-										campoLegible,
-										valActual != null ? valActual.toString() : "",
-										valAntiguo != null ? valAntiguo.toString() : "" ,
-										antiguo.getSpaciente(),
-										antiguo.getEstatus()
-										});
-							}
-							
-						}
+		                // Si el campo es fecha, se formatea
+		                if (field.getName().contains("dregistro") &&
+		                    (valActual instanceof Date || valSiguiente instanceof Date)) {
+		                    if (valActual != null) valActual = formato.format((Date) valActual);
+		                    if (valSiguiente != null) valSiguiente = formato.format((Date) valSiguiente);
+		                }
 
-					} catch (Exception e) {
-						rows.add(new String[] { String.valueOf(antiguo.getKordensucursalcotizacion()),
-								"Marca " + cmarca, "", "", "", "", "", "", "", "", field.getName(), "ERROR", "ERROR" });
-					}
-				}
-			}
+		                // Solo registrar si cambió el valor
+		                if (valActual != null && !valActual.equals(valSiguiente) ||
+		                    (valActual == null && valSiguiente != null)) {
+
+		                    String campoLegible = CAMPO_NOMBRE_MAP.getOrDefault(field.getName(), field.getName());
+
+		                    String fechaCap = actual.getDregistro() != null ? dfFecha.format(actual.getDregistro()) : "";
+		                    String horaCap = actual.getDregistro() != null ? dfHora.format(actual.getDregistro()) : "";
+		                    String fechaMod = siguiente.getDregistro() != null ? dfFecha.format(siguiente.getDregistro()) : "";
+		                    String horaMod = siguiente.getDregistro() != null ? dfHora.format(siguiente.getDregistro()) : "";
+
+		                    rows.add(new String[]{
+		                        String.valueOf(actual.getKordensucursalcotizacion()),
+		                        obtenerNombreMarca(cmarca),
+		                        fechaCap,
+		                        horaCap,
+		                        String.valueOf(actual.getUserIdChange() != null ? actual.getUserIdChange() : ""),
+		                        String.valueOf(actual.getSname()),
+		                        fechaMod,
+		                        horaMod,
+		                        String.valueOf(siguiente.getUserIdChange()),
+		                        String.valueOf(siguiente.getSnameHist()),
+		                        campoLegible,
+		                        valSiguiente != null ? valSiguiente.toString() : "",
+		                        valActual != null ? valActual.toString() : "",
+		                        actual.getSpaciente(),
+		                        actual.getEstatus()
+		                    });
+		                }
+		            }
+
+		        } catch (Exception e) {
+		            rows.add(new String[]{
+		                String.valueOf(actual.getKordensucursalcotizacion()),
+		                "Marca " + cmarca,
+		                "", "", "", "", "", "", "", "",
+		                field.getName(),
+		                "ERROR",
+		                "ERROR"
+		            });
+		        }
+		    }
+		}
+
 		
 		AuditaBitCotizacion auditaBitCotizacion = new AuditaBitCotizacion();
 		auditaBitCotizacion.setDregistro(new Date());

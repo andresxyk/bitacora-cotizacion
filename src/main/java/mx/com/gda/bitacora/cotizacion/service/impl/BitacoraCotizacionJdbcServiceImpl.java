@@ -31,6 +31,130 @@ public class BitacoraCotizacionJdbcServiceImpl implements BitacoraCotizacionJdbc
 			Long cotizacion, String nombre) {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		String sql = """
+				select distinct act.kordensucursalcotizacion,
+					    act.kordensucursal,
+					    act.cmarca,
+					    cm.smarcabi,
+					    act.ssucursal,
+					    act.csucursal,
+					    cs.snombresucursal,
+					    act.kpaciente,
+					    act.cmedico,
+					    act.smedico,
+					    act.msubtotal,
+					    act.mdescuentopromocion,
+					    act.mdescuentoempresa,
+					    act.mdescuentomedico,
+					    act.mfacturaempresa,
+					    act.mpagopaciente,
+					    act.miva,
+					    act.piva,
+					    act.mtotal,
+					    COALESCE(act.user_id, 0) AS user_id,
+					    CASE WHEN act.user_id IS NULL THEN '' ELSE tu.first_name || ' ' || tu.last_name END AS sname,
+					    act.cestadoregistro,
+					    cer.sestadoregistro,
+					    act.dregistro,
+					    act.sobservacion,
+					    act.cconvenio,
+					    act.user_id_change,
+					    CASE WHEN act.user_id IS NULL THEN '' ELSE tuhist.first_name || ' ' || tuhist.last_name END AS snameHist,
+					    act.csucursaldestino,
+					    act.smensajesantander,
+					    CASE 
+					        WHEN act.user_id IS NOT NULL AND act.user_id_change IS NULL THEN 'CREACION'
+					        WHEN act.user_id IS NOT NULL AND act.user_id_change IS NOT NULL THEN 'MODIFICACION'
+					        WHEN act.user_id IS NULL AND act.user_id_change IS NOT NULL THEN 'ELIMINACION'
+					    END AS estatus,
+					    tp.snombre || ' ' || tp.sapellidopaterno || ' ' || tp.sapellidomaterno as spaciente
+					    from a_t_orden_sucursal_cotizacion act 
+					INNER JOIN turbine_user tu ON tu.user_id = act.user_id
+					INNER JOIN turbine_user tuhist ON tuhist.user_id = act.user_id_change 
+					INNER JOIN c_estado_registro cer ON cer.cestadoregistro = act.cestadoregistro 
+					INNER JOIN c_sucursal cs ON cs.csucursal = act.csucursal 
+					INNER JOIN c_marca cm ON cm.cmarca = act.cmarca 
+					INNER join t_paciente tp on tp.kpaciente = act.kpaciente
+					where 1=1
+					%s
+union all
+select distinct  act.kordensucursalcotizacion,
+					    act.kordensucursal,
+					    act.cmarca,
+					    cm.smarcabi,
+					    act.ssucursal,
+					    act.csucursal,
+					    cs.snombresucursal,
+					    act.kpaciente,
+					    act.cmedico,
+					    act.smedico,
+					    act.msubtotal,
+					    act.mdescuentopromocion,
+					    act.mdescuentoempresa,
+					    act.mdescuentomedico,
+					    act.mfacturaempresa,
+					    act.mpagopaciente,
+					    act.miva,
+					    act.piva,
+					    act.mtotal,
+					    COALESCE(act.user_id, 0) AS user_id,
+					    CASE WHEN act.user_id IS NULL THEN '' ELSE tu.first_name || ' ' || tu.last_name END AS sname,
+					    act.cestadoregistro,
+					    cer.sestadoregistro,
+					    act.dregistro,
+					    act.sobservacion,
+					    act.cconvenio,
+					    act.user_id_change,
+					    CASE WHEN act.user_id IS NULL THEN '' ELSE tuhist.first_name || ' ' || tuhist.last_name END AS snameHist,
+					    act.csucursaldestino,
+					    act.smensajesantander,
+					    CASE 
+					        WHEN act.user_id IS NOT NULL AND act.user_id_change IS NULL THEN 'CREACION'
+					        WHEN act.user_id IS NOT NULL AND act.user_id_change IS NOT NULL THEN 'MODIFICACION'
+					        WHEN act.user_id IS NULL AND act.user_id_change IS NOT NULL THEN 'ELIMINACION'
+					    END AS estatus,
+					    tp.snombre || ' ' || tp.sapellidopaterno || ' ' || tp.sapellidomaterno as spaciente
+					    from t_orden_sucursal_cotizacion act
+					    INNER JOIN turbine_user tu ON tu.user_id = act.user_id
+					    INNER JOIN turbine_user tuhist ON tuhist.user_id = act.user_id_change 
+						INNER JOIN c_estado_registro cer ON cer.cestadoregistro = act.cestadoregistro 
+						INNER JOIN c_sucursal cs ON cs.csucursal = act.csucursal 
+						INNER JOIN c_marca cm ON cm.cmarca = act.cmarca 
+						INNER join t_paciente tp on tp.kpaciente = act.kpaciente
+						where 1=1
+					
+					%s
+				
+				"""
+				;
+		
+		String AND = "";
+		if(fechaInicio != null && fechaFin != null)
+			AND +=  " AND ( "
+					+ "    (act.dregistro BETWEEN  '"+ format.format(fechaInicio) +"' and '"+ format.format(fechaFin) +"')  "
+				//	+ "    (hist.dregistro BETWEEN '"+ format.format(fechaInicio) +"' and '"+ format.format(fechaFin) +"') "
+					+ "  ) ";
+		if(nombre != null && !nombre.equals("")) {
+			AND += "AND (\r\n"
+					+ "  translate(replace(tp.snombre || tp.sapellidopaterno || tp.sapellidomaterno, ' ', ''), \r\n"
+					+ "            'áéíóúÁÉÍÓÚüÜñÑ', \r\n"
+					+ "            'aeiouaeiouuuññ'\r\n"
+					+ "  ) ILIKE '%"+nombre.toLowerCase().replace(" ", "%")+"%') AND tp.cmarca = " + cmarca;
+		}
+		if(cmarca != null)
+			AND += " AND (act.cmarca = " + cmarca + ")";
+			//AND += " AND (act.cmarca = " + cmarca + " OR hist.cmarca = " + cmarca + ")";
+		if(cotizacion != null)
+			AND += " AND (act.kordensucursalcotizacion = " + cotizacion + ")";
+		    //AND += " AND (act.kordensucursalcotizacion = " + cotizacion +" OR hist.kordensucursalcotizacion = " + cotizacion + ")";
+		sql = String.format(sql, AND, AND);
+		return jdbcTemplate.query(sql, new BitacoraCotizacionRowMapper());
+	}
+	
+	
+	/*public List<BitacoraCotizacionDTO> obtenerBitacoraCotizaciones(Date fechaInicio, Date fechaFin, Integer cmarca,
+			Long cotizacion, String nombre) {
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		String sql = """
 				SELECT 
 					    -- ACTUAL
 					    act.kordensucursalcotizacion,
@@ -107,7 +231,7 @@ public class BitacoraCotizacionJdbcServiceImpl implements BitacoraCotizacionJdbc
 					INNER JOIN a_t_orden_sucursal_cotizacion hist
 					    ON act.kordensucursalcotizacion = hist.kordensucursalcotizacion
 					INNER JOIN turbine_user tu ON tu.user_id = act.user_id
-					INNER JOIN turbine_user tuhist ON tuhist.user_id = hist.user_id
+					INNER JOIN turbine_user tuhist ON tuhist.user_id = act.user_id_change
 					INNER JOIN c_estado_registro cer ON cer.cestadoregistro = act.cestadoregistro 
 					INNER JOIN c_estado_registro cerhist  ON cerhist.cestadoregistro = hist.cestadoregistro 
 					INNER JOIN c_sucursal cs ON cs.csucursal = act.csucursal 
@@ -142,6 +266,6 @@ public class BitacoraCotizacionJdbcServiceImpl implements BitacoraCotizacionJdbc
 			AND += " AND (act.kordensucursalcotizacion = " + cotizacion +" OR hist.kordensucursalcotizacion = " + cotizacion + ")";
 		sql = String.format(sql, AND);
 		return jdbcTemplate.query(sql, new BitacoraCotizacionRowMapper());
-	}
+	}*/
 
 }

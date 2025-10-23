@@ -90,7 +90,7 @@ public class BitacoraExamenJdbcServiceImpl implements BitacoraExamenJdbcService 
 						INNER JOIN t_paciente tp ON tp.kpaciente = tosc.kpaciente
 						INNER JOIN t_paciente tphist ON tphist.kpaciente = toschist.kpaciente
 						INNER JOIN turbine_user tu ON tu.user_id = tosc.user_id_change
-						INNER JOIN turbine_user tuhist ON tuhist.user_id = toschist.user_id_change
+						INNER JOIN turbine_user tuhist ON tuhist.user_id = tosc.user_id_change
 						INNER JOIN c_marca cm ON cm.cmarca = tosc.cmarca
 						INNER JOIN c_marca cmhist ON cmhist.cmarca = toschist.cmarca
 						INNER JOIN c_estado_registro cer ON cer.cestadoregistro = act.cestadoregistro

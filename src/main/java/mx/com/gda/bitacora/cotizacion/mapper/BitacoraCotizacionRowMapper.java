@@ -46,7 +46,7 @@ public class BitacoraCotizacionRowMapper implements RowMapper<BitacoraCotizacion
         dto.setCsucursaldestino(rs.getString("csucursaldestino"));
         dto.setSmensajesantander(rs.getString("smensajesantander"));
 
-        dto.setAkordensucursalcotizacionHist(rs.getString("akordensucursalcotizacionHist"));
+       /* dto.setAkordensucursalcotizacionHist(rs.getString("akordensucursalcotizacionHist"));
         dto.setKordensucursalcotizacionHist(rs.getString("kordensucursalcotizacionHist"));
         dto.setKordensucursalHist(rs.getString("kordensucursalHist"));
         dto.setCmarcaHist(rs.getString("cmarcaHist"));
@@ -66,9 +66,9 @@ public class BitacoraCotizacionRowMapper implements RowMapper<BitacoraCotizacion
         dto.setMivaHist(rs.getString("mivaHist"));
         dto.setPivaHist(rs.getString("pivaHist"));
         dto.setMtotalHist(rs.getString("mtotalHist"));
-        dto.setUserIdHist(rs.getString("user_idHist"));
+        dto.setUserIdHist(rs.getString("user_idHist"));*/
         dto.setSnameHist(rs.getString("snameHist"));
-        dto.setCestadoregistroHist(rs.getString("cestadoregistroHist"));
+       /* dto.setCestadoregistroHist(rs.getString("cestadoregistroHist"));
         dto.setSestadoregistroHist(rs.getString("sestadoRegistroHist"));
         dto.setDregistroHist(rs.getTimestamp("dregistroHist"));
         dto.setSobservacionHist(rs.getString("sobservacionHist"));
@@ -76,11 +76,11 @@ public class BitacoraCotizacionRowMapper implements RowMapper<BitacoraCotizacion
         dto.setUserIdChangeHist(rs.getString("user_id_changeHist"));
         dto.setCsucursaldestinoHist(rs.getString("csucursaldestinoHist"));
         dto.setSmensajesantanderHist(rs.getString("smensajesantanderHist"));
-        dto.setDregistrobitacoraHist(rs.getTimestamp("dregistrobitacoraHist"));
+        dto.setDregistrobitacoraHist(rs.getTimestamp("dregistrobitacoraHist"));*/
 
         dto.setEstatus(rs.getString("estatus"));
         dto.setSpaciente(rs.getString("spaciente"));
-        dto.setSpacienteHist(rs.getString("spacientehist"));
+        /*dto.setSpacienteHist(rs.getString("spacientehist"));*/
 
         return dto;
     }
